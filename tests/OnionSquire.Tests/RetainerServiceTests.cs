@@ -51,7 +51,8 @@ public class RetainerServiceTests
     [InlineData(17, "BTN")]
     [InlineData(18, "FSH")]
     [InlineData(43, "BST")]
-    [InlineData(44, "COR")]
+    [InlineData(44, "BAS")]
+    [InlineData(45, "ZEP")]
     [InlineData(1, "GLA")]
     [InlineData(99, "Job 99")]
     public void RetainerService_ResolvesJobAbbreviations(byte jobId, string expectedAbbrev)

@@ -360,7 +360,7 @@ public class RetainerService
             16 => "MIN", 17 => "BTN", 18 => "FSH",
             19 => "PLD", 20 => "MNK", 21 => "WAR", 22 => "DRG", 23 => "BRD", 24 => "WHM", 25 => "MCH",
             26 => "BLM", 27 => "SMN", 28 => "SCH", 30 => "NIN", 32 => "DRK", 33 => "AST", 34 => "SAM",
-            35 => "RDM", 36 => "BLU", 37 => "GNB", 38 => "DNC", 39 => "RPR", 40 => "SGE", 41 => "VPR", 42 => "PCT", 43 => "BST", 44 => "COR",
+            35 => "RDM", 36 => "BLU", 37 => "GNB", 38 => "DNC", 39 => "RPR", 40 => "SGE", 41 => "VPR", 42 => "PCT", 43 => "BST", 44 => "BAS", 45 => "ZEP",
             _ => classJobId > 0 ? $"Job {classJobId}" : "None"
         };
     }

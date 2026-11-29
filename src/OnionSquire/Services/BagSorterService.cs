@@ -60,7 +60,6 @@ public sealed class BagSorterService : IDisposable
     private readonly Queue<(InventoryType srcContainer, ushort srcSlot, InventoryType dstContainer, ushort dstSlot, uint itemId, string itemName, bool isArmoireWithdrawal)> moveQueue = new();
     private string activeProcessingRetainer = string.Empty;
     private string lastObservedRetainer = string.Empty;
-    private int throttleTicks = 0;
     private int sessionMovedCount = 0;
 
     public bool IsSorting => moveQueue.Count > 0;
@@ -482,8 +481,8 @@ public sealed class BagSorterService : IDisposable
 
         if (moveQueue.Count == 0) return;
 
-        // Throttle transfers: 1 item move every 8 frames (~133ms)
-        if (++throttleTicks % 8 != 0) return;
+        // Pacing gate: Gaussian micro-delay to prevent robotic transfer cadences
+        if (!Pacing.CanExecuteTransfer()) return;
 
         var im = InventoryManager.Instance();
         if (im == null) return;

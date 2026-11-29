@@ -18,6 +18,29 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
+  <ItemGroup>
+    <Reference Include="Glasswork">
+      <HintPath>..\..\lib\Glasswork.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="Glasswork.Glass">
+      <HintPath>..\..\lib\Glasswork.Glass.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="Glasswork.Backend">
+      <HintPath>..\..\lib\Glasswork.Backend.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="Glasswork.Dalamud">
+      <HintPath>..\..\lib\Glasswork.Dalamud.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="TerraFX.Interop.Windows">
+      <HintPath>$(DalamudLibPath)TerraFX.Interop.Windows.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
   <Target Name="CopyToInstalledPlugins" AfterTargets="Build" Condition="'$(Configuration)' == 'Release'">
     <ItemGroup>
       <PluginOutputs Include="$(TargetDir)*.*" />

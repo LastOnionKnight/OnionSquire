@@ -38,10 +38,23 @@ public sealed class MainWindow : Window
             MinimumSize = new Vector2(520, 460),
             MaximumSize = new Vector2(900, 850),
         };
+        Flags = WindowChrome.Flags(plugin.GlassworkHost.Look, ImGuiWindowFlags.None);
+    }
+
+    public override void PreDraw()
+    {
+        WindowChrome.Push(plugin.GlassworkHost.Look);
+    }
+
+    public override void PostDraw()
+    {
+        WindowChrome.Pop(plugin.GlassworkHost.Look);
     }
 
     public override void Draw()
     {
+        WindowChrome.DrawBody(plugin.GlassworkHost.Look);
+
         ImGui.TextUnformatted("OnionSquire — Smart Retainer & Armoire Steward");
         ImGui.SameLine();
 

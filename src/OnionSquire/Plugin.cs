@@ -3,6 +3,8 @@ using Dalamud.IoC;
 using Dalamud.Plugin;
 using Dalamud.Plugin.Services;
 using Dalamud.Interface.Windowing;
+using Glasswork;
+using Glasswork.Dalamud;
 using OnionSquire.Configuration;
 using OnionSquire.Services;
 using OnionSquire.Windows;
@@ -24,6 +26,7 @@ public sealed class Plugin : IDalamudPlugin
     [PluginService] internal static IPluginLog Log { get; private set; } = null!;
 
     internal PluginConfiguration Configuration { get; }
+    internal GlassworkHost GlassworkHost { get; }
     internal ArmoireResolver ArmoireResolver { get; }
     internal ItemCategorizer ItemCategorizer { get; }
     internal AutoRetainerIpc AutoRetainerIpc { get; }
@@ -38,6 +41,10 @@ public sealed class Plugin : IDalamudPlugin
     public Plugin()
     {
         Configuration = PluginInterface.GetPluginConfig() as PluginConfiguration ?? new PluginConfiguration();
+
+        GlassworkHost = new GlassworkHost(PluginInterface, Log);
+        GlassworkHost.Look = Look.Eorzea();
+        GlassworkHost.FollowGameTheme = true;
 
         ArmoireResolver = new ArmoireResolver(DataManager);
         ItemCategorizer = new ItemCategorizer(DataManager);
@@ -57,13 +64,20 @@ public sealed class Plugin : IDalamudPlugin
         CommandManager.AddHandler(CommandName, cmdInfo);
         CommandManager.AddHandler(ShortCommandName, cmdInfo);
 
-        PluginInterface.UiBuilder.Draw += WindowSystem.Draw;
+        PluginInterface.UiBuilder.Draw += OnDraw;
         PluginInterface.UiBuilder.OpenMainUi += ToggleMainUi;
         PluginInterface.UiBuilder.OpenConfigUi += ToggleMainUi;
 
         Framework.Update += OnFrameworkUpdate;
 
-        Log.Information("OnionSquire initialized successfully.");
+        Log.Information("OnionSquire initialized successfully with Glasswork.");
+    }
+
+    private void OnDraw()
+    {
+        GlassworkHost.BeginFrame();
+        WindowSystem.Draw();
+        GlassworkHost.EndFrame();
     }
 
     private void OnFrameworkUpdate(IFramework framework)
@@ -81,11 +95,12 @@ public sealed class Plugin : IDalamudPlugin
     public void Dispose()
     {
         Framework.Update -= OnFrameworkUpdate;
-        PluginInterface.UiBuilder.Draw -= WindowSystem.Draw;
+        PluginInterface.UiBuilder.Draw -= OnDraw;
         PluginInterface.UiBuilder.OpenMainUi -= ToggleMainUi;
         PluginInterface.UiBuilder.OpenConfigUi -= ToggleMainUi;
 
         WindowSystem.RemoveAllWindows();
+        GlassworkHost.Dispose();
 
         CommandManager.RemoveHandler(CommandName);
         CommandManager.RemoveHandler(ShortCommandName);

@@ -91,6 +91,14 @@ public sealed class BagSorterService : IDisposable
         }
     }
 
+    public void CancelSort()
+    {
+        moveQueue.Clear();
+        activeProcessingRetainer = string.Empty;
+        StatusMessage = "Operation cancelled.";
+        chatGui?.Print("[OnionSquire] Operation cancelled.");
+    }
+
     public void Dispose()
     {
         if (framework != null)
@@ -358,11 +366,13 @@ public sealed class BagSorterService : IDisposable
         activeProcessingRetainer = retainerName;
         sessionMovedCount = 0;
         int planned = 0;
+        var claimedSlots = new HashSet<(InventoryType page, ushort slot)>();
 
         foreach (var (srcBag, srcSlot, itemId, name) in itemsToMove)
         {
-            if (TryFindDestinationRetainerSlot(im, itemId, out var dstPage, out var dstSlot))
+            if (TryFindDestinationRetainerSlot(im, itemId, claimedSlots, out var dstPage, out var dstSlot))
             {
+                claimedSlots.Add((dstPage, dstSlot));
                 moveQueue.Enqueue((srcBag, srcSlot, dstPage, dstSlot, itemId, name, false));
                 planned++;
             }
@@ -382,7 +392,12 @@ public sealed class BagSorterService : IDisposable
         }
     }
 
-    private unsafe bool TryFindDestinationRetainerSlot(InventoryManager* im, uint itemId, out InventoryType page, out ushort slot)
+    private unsafe bool TryFindDestinationRetainerSlot(
+        InventoryManager* im,
+        uint itemId,
+        HashSet<(InventoryType page, ushort slot)> claimedSlots,
+        out InventoryType page,
+        out ushort slot)
     {
         page = InventoryType.RetainerPage1;
         slot = 0;
@@ -399,6 +414,7 @@ public sealed class BagSorterService : IDisposable
 
                 for (int s = 0; s < c->Size; s++)
                 {
+                    if (claimedSlots.Contains((p, (ushort)s))) continue;
                     var item = c->GetInventorySlot(s);
                     if (item != null && item->ItemId == itemId && item->Quantity < maxStack)
                     {
@@ -418,6 +434,7 @@ public sealed class BagSorterService : IDisposable
 
             for (int s = 0; s < c->Size; s++)
             {
+                if (claimedSlots.Contains((p, (ushort)s))) continue;
                 var item = c->GetInventorySlot(s);
                 if (item == null || item->ItemId == 0)
                 {
@@ -486,15 +503,6 @@ public sealed class BagSorterService : IDisposable
 
         var im = InventoryManager.Instance();
         if (im == null) return;
-
-        // Check if game is currently busy with another operation
-        try
-        {
-            if (im->PendingOperations.Length > 0) return;
-        }
-        catch
-        {
-        }
 
         var (srcContainer, srcSlot, dstContainer, dstSlot, itemId, itemName, isArmoireWithdrawal) = moveQueue.Dequeue();
 

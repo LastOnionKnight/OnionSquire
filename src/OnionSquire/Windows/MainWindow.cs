@@ -216,8 +216,13 @@ public sealed class MainWindow : Window
         if (isSorting)
         {
             ImGui.BeginDisabled();
-            ImGui.Button("⏳ Depositing Items...", new Vector2(260, 34));
+            ImGui.Button("⏳ Depositing Items...", new Vector2(200, 34));
             ImGui.EndDisabled();
+            ImGui.SameLine();
+            if (ImGui.Button("❌ Cancel", new Vector2(90, 34)))
+            {
+                plugin.BagSorterService.CancelSort();
+            }
         }
         else
         {
